@@ -11,6 +11,7 @@ import { StepFlying } from "./StepFlying";
 import { StepHeal } from "./StepHeal";
 import { StepNav } from "./StepNav";
 import { useArrivalFocus } from "../hooks/useArrivalFocus";
+import { useFreshVisit } from "../hooks/useFreshVisit";
 
 const BODIES: Record<StepId, typeof StepBlock> = {
   attack: StepAttack,
@@ -33,6 +34,7 @@ function KnownStep({ step }: { step: StepId }) {
   const router = useRouter();
   const { lesson, ready } = useLesson();
   const headingRef = useArrivalFocus<HTMLHeadingElement>();
+  const visit = useFreshVisit();
   const progress = lesson.steps[step];
   const locked = progress.status === "locked";
 
@@ -64,7 +66,7 @@ function KnownStep({ step }: { step: StepId }) {
     nextTitle,
   };
   const Body = BODIES[step];
-  return <Body {...props} />;
+  return <Body key={visit} {...props} />;
 }
 
 export function StepLoading() {

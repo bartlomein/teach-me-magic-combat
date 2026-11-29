@@ -13,11 +13,17 @@ import { CheckIcon } from "../ui/icons";
 import { FeedbackBox, Primary, type Feedback } from "./Coach";
 import { Choice } from "./steps/StepFrame";
 import { useArrivalFocus } from "./hooks/useArrivalFocus";
+import { useFreshVisit } from "./hooks/useFreshVisit";
 import { now } from "./steps/hooks/useStep";
 
 type Answer = { step: StepId; correct: boolean };
 
 export function QuickCheck() {
+  // Coming back (say with Back from Step 1) shows "You've done the quick check", not the old answers.
+  return <QuickCheckBody key={useFreshVisit()} />;
+}
+
+function QuickCheckBody() {
   const router = useRouter();
   const mode = useMotionMode();
   const headingRef = useArrivalFocus<HTMLHeadingElement>();
@@ -34,7 +40,7 @@ export function QuickCheck() {
     router.prefetch(stepHref("attack"));
   }, [router]);
 
-  // Not a redirect, so Back from Step 1 isn't trapped.
+  // Not a redirect, so Back from Step 1 isn't trapped. `submitted` keeps the plan up while leaving.
   const [submitted, setSubmitted] = useState(false);
   const taken = ready && hasProgress(lesson) && !submitted;
 

@@ -1,19 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, ViewTransition, type ReactNode } from "react";
-import { STEPS, stepHref } from "@/lib/lesson/lesson";
+import { useEffect, useState, ViewTransition, type ReactNode } from "react";
+import { STEPS, stepHref, type LessonState } from "@/lib/lesson/lesson";
 import { buildReport, type ReportRow } from "@/lib/lesson/report";
 import { dispatch, useLesson } from "@/lib/lesson/store";
 import { BulbIcon, CheckIcon, CrossIcon, LockIcon } from "../ui/icons";
 import { OnSpot, Primary } from "./Coach";
 import { Lesson2Demo } from "./Lesson2Demo";
 import { useArrivalFocus } from "./hooks/useArrivalFocus";
+import { useFreshVisit } from "./hooks/useFreshVisit";
 
 
 export function Report() {
+  return <ReportBody key={useFreshVisit()} />;
+}
+
+function ReportBody() {
   const router = useRouter();
-  const { lesson, ready } = useLesson();
+  const live = useLesson();
+  // After Start over, keep showing this report while the page leaves (not "finish the lesson first").
+  const [leaving, setLeaving] = useState<LessonState | null>(null);
+  const lesson = leaving ?? live.lesson;
+  const ready = live.ready;
   const headingRef = useArrivalFocus<HTMLHeadingElement>();
   const r = buildReport(lesson);
   const nextPractice = r.practice[0];
@@ -71,6 +80,7 @@ export function Report() {
               )}
               <OnSpot
                 onClick={() => {
+                  setLeaving(lesson);
                   dispatch({ type: "restart" });
                   router.push("/", { transitionTypes: ["nav-back"] });
                 }}
@@ -200,7 +210,9 @@ const AT_FIRST: Record<ReportRow["result"], string> = {
 };
 
 function ResultMark({ row }: { row: ReportRow }) {
-  const first = FIRST_TRY[row.result];
+  // The final challenge has no easier board: two misses turn on extra help instead.
+  const extraHelp = row.id === "final" && row.result === "lighter";
+  const first = extraHelp ? { ...FIRST_TRY.lighter, word: "Needed extra help" } : FIRST_TRY[row.result];
   const now =
     row.practiced === "clean"
       ? { icon: <CheckIcon className="size-3.5" />, tone: "bg-ok text-panel", word: "Got it" }
@@ -214,7 +226,7 @@ function ResultMark({ row }: { row: ReportRow }) {
         <span>
           {now.word}
         </span>
-        {row.practiced && <span className="text-sm text-ink-soft">{AT_FIRST[row.result]}</span>}
+        {row.practiced && <span className="text-sm text-ink-soft">{extraHelp ? "Needed extra help at first" : AT_FIRST[row.result]}</span>}
       </span>
     </span>
   );

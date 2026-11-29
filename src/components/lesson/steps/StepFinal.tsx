@@ -390,7 +390,7 @@ export function StepFinal(props: StepProps) {
           {phase === "fail2" && (
             <>
               <Primary onClick={retryYourTurn}>Try your turn again</Primary>
-              <Secondary onClick={start}>Start over</Secondary>
+              <Secondary onClick={start}>Replay both turns</Secondary>
             </>
           )}
         </>
