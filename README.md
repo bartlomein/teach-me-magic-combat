@@ -87,6 +87,8 @@ The rules were checked against the Magic Comprehensive Rules (effective Nov 6, 2
 
 - Draw the board on the server, and only wait for saved progress before it becomes clickable.
 - Turn each step into a small state machine, starting with the final challenge. Then step screens become mostly data, and new lessons are quicker to add.
+- Make the quick check need two right answers before it skips a step. One Yes/No question can be a lucky guess.
+- Only tag a mistake with a myth when the move proves that belief. Right now a legal but bad block can be tagged "Misjudged who dies in a fight", even if the learner knew.
 - Tests for the quick check, the report screen and saving progress.
 - Test it with real beginners and watch where they get stuck.
 - More keywords: first strike, trample, deathtouch.
